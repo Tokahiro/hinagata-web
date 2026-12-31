@@ -1,0 +1,483 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shared household expenses",
+    "description": "Who paid what, and who owes whom. Amounts are whole cents, times are milliseconds since 1970-01-01T00:00:00Z.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/expenses/{id}": {
+      "put": {
+        "summary": "Add an expense",
+        "description": "The client chooses the id, so it can safely retry: the same content returns the stored expense.",
+        "operationId": "put_expense",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewExpense"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Stored, now or by an earlier request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The id belongs to an expense with other content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value is not valid, or a person does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove an expense",
+        "operationId": "remove_expense",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "404": {
+            "description": "The expense does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/household": {
+      "get": {
+        "summary": "Get the household with its balances and settlement",
+        "operationId": "get_household",
+        "responses": {
+          "200": {
+            "description": "The household",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Household"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people": {
+      "post": {
+        "summary": "Add a person",
+        "description": "The client can safely retry: the same id and name return the stored person.",
+        "operationId": "add_person",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPerson"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Stored, now or by an earlier request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is taken, or the id belongs to another person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The name or the id is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check of the server and its store",
+        "operationId": "get_health",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The store does not work",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Balance": {
+        "type": "object",
+        "description": "What a person paid minus their shares.",
+        "required": [
+          "person",
+          "cents"
+        ],
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Positive when the household owes the person."
+          },
+          "person": {
+            "$ref": "#/components/schemas/Id",
+            "description": "The id of the person."
+          }
+        }
+      },
+      "Code": {
+        "type": "string",
+        "enum": [
+          "invalid",
+          "personNotFound",
+          "expenseNotFound",
+          "nameTaken",
+          "conflict",
+          "notFound",
+          "methodNotAllowed",
+          "otherOrigin",
+          "tooSlow",
+          "broken"
+        ]
+      },
+      "Expense": {
+        "type": "object",
+        "required": [
+          "id",
+          "what",
+          "cents",
+          "paidBy",
+          "sharedBy",
+          "addedAt"
+        ],
+        "properties": {
+          "addedAt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Milliseconds since 1970-01-01T00:00:00Z."
+          },
+          "cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "paidBy": {
+            "$ref": "#/components/schemas/Id",
+            "description": "The id of a person."
+          },
+          "sharedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "description": "The ids of the people who share it."
+          },
+          "what": {
+            "type": "string"
+          }
+        }
+      },
+      "Household": {
+        "type": "object",
+        "description": "The household with its balances and settlement, read as one snapshot.",
+        "required": [
+          "currency",
+          "people",
+          "expenses",
+          "balances",
+          "settlement"
+        ],
+        "properties": {
+          "balances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Balance"
+            },
+            "description": "One for each person, in the order of `people`. The sum is zero."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Such as EUR."
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Expense"
+            },
+            "description": "Newest first."
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "description": "Sorted by name."
+          },
+          "settlement": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            },
+            "description": "Payments that settle all balances."
+          }
+        }
+      },
+      "Id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The id of a person or an expense."
+      },
+      "NewExpense": {
+        "type": "object",
+        "description": "An expense without its id, which is in the path.",
+        "required": [
+          "what",
+          "cents",
+          "paidBy",
+          "sharedBy"
+        ],
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 100000000,
+            "minimum": 1
+          },
+          "paidBy": {
+            "$ref": "#/components/schemas/Id",
+            "description": "The id of a person."
+          },
+          "sharedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "description": "The ids of the people who share it, without duplicates.",
+            "minItems": 1
+          },
+          "what": {
+            "type": "string",
+            "description": "Trimmed.",
+            "maxLength": 80,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewPerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id",
+            "description": "Chosen by the client, so that it can safely retry the request."
+          },
+          "name": {
+            "type": "string",
+            "description": "Trimmed, and unique without regard to case.",
+            "maxLength": 40,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "cents"
+        ],
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "from": {
+            "$ref": "#/components/schemas/Id",
+            "description": "The id of the person who pays."
+          },
+          "to": {
+            "$ref": "#/components/schemas/Id",
+            "description": "The id of the person who receives it."
+          }
+        }
+      },
+      "Person": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "description": "Problem details (RFC 9457). Without a `type`, `title` is the name of the HTTP status.",
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/Code",
+            "description": "For programs."
+          },
+          "detail": {
+            "type": "string",
+            "description": "A message for people."
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 599,
+            "minimum": 400
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

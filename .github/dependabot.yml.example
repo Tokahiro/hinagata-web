@@ -1,0 +1,38 @@
+version: 2
+# Once a month: one pull request per ecosystem for compatible updates, one for each major update.
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    # Also update indirect dependencies. The default is direct ones only.
+    allow:
+      - dependency-type: all
+    groups:
+      compatible:
+        update-types: [minor, patch]
+
+  - package-ecosystem: bun
+    directory: /web
+    schedule:
+      interval: monthly
+    groups:
+      compatible:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      compatible:
+        update-types: [minor, patch]
+
+  # Updates the pinned commit hashes and the version comments beside them.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      compatible:
+        update-types: [minor, patch]

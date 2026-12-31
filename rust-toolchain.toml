@@ -1,0 +1,6 @@
+[toolchain]
+# Pinned, so that a new release cannot break CI. Change it together with
+# `rust-version` in Cargo.toml and the image in the Dockerfile.
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

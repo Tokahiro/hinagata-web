@@ -1,0 +1,12 @@
+{
+  "name": "@app/adapter-browser",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "app": {
+    "ring": "adapter"
+  },
+  "dependencies": {
+    "@app/presentation": "workspace:*"
+  }
+}

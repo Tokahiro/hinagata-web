@@ -1,0 +1,55 @@
+[graph]
+# The systems for which the dependencies are checked.
+targets = [
+    "aarch64-apple-darwin",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+]
+all-features = true
+
+[advisories]
+unmaintained = "all"
+ignore = []
+
+[licenses]
+allow = ["Apache-2.0", "BSD-3-Clause", "ISC", "MIT", "MIT-0", "Unicode-3.0", "Zlib"]
+# Skips the packages of this repository, which have `publish = false`.
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+# Only the listed crates can depend directly on the web server, its runtime, a database or clap. This
+# includes external crates.
+deny = [
+    { crate = "axum", wrappers = ["adapter-http", "server", "utoipa-axum"], reason = "only the web server" },
+    { crate = "tokio", wrappers = [
+        # The web server
+        "adapter-http",
+        "server",
+        "axum",
+        "hyper",
+        "hyper-util",
+        "tower",
+        "tower-http",
+        # The web server and the PostgreSQL driver
+        "tokio-util",
+        # The PostgreSQL store, its pool and its driver
+        "adapter-postgres",
+        "deadpool",
+        "deadpool-postgres",
+        "deadpool-runtime",
+        "tokio-postgres",
+        "tokio-postgres-rustls",
+        "tokio-rustls",
+    ], reason = "only the web server and the PostgreSQL store need an async runtime" },
+    { crate = "rusqlite", wrappers = ["adapter-sqlite"], reason = "only the store knows SQL" },
+    { crate = "tokio-postgres", wrappers = ["adapter-postgres", "deadpool-postgres", "tokio-postgres-rustls"], reason = "only the store knows SQL" },
+    { crate = "clap", wrappers = ["cli"], reason = "only the command line" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

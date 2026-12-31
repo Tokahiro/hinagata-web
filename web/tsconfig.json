@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/presentation" },
+    { "path": "packages/presentation/tests" },
+    { "path": "packages/adapter-api" },
+    { "path": "packages/adapter-api/tests" },
+    { "path": "packages/adapter-browser" },
+    { "path": "packages/adapter-browser/tests" },
+    { "path": "app" },
+    { "path": "e2e" }
+  ]
+}

@@ -1,0 +1,7 @@
+# Denied in `domain` and `application`, which must not read the clock or block.
+disallowed-methods = [
+    { path = "std::time::SystemTime::now", reason = "take the time from the Clock port" },
+    { path = "std::time::Instant::now", reason = "take the time from the Clock port" },
+    { path = "std::thread::sleep", reason = "do not block here" },
+    { path = "std::thread::spawn", reason = "start threads in the outer rings" },
+]

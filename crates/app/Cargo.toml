@@ -1,0 +1,28 @@
+[package]
+name = "app"
+description = "The wiring that every program shares"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.app]
+ring = "root"
+
+[features]
+# Optional because the driver needs an async runtime.
+postgres = ["dep:adapter-postgres"]
+
+[dependencies]
+adapter-postgres = { workspace = true, optional = true }
+adapter-sqlite.workspace = true
+application.workspace = true
+domain.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,2 @@
+# Git for Windows writes CRLF by default, and `cargo xtask check` fails on that.
+* text=auto eol=lf

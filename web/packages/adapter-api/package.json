@@ -1,0 +1,19 @@
+{
+  "name": "@app/adapter-api",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "app": {
+    "ring": "adapter"
+  },
+  "scripts": {
+    "generate": "openapi-ts --input ../../../openapi.json --output src/generated --plugins @hey-api/typescript"
+  },
+  "dependencies": {
+    "@app/presentation": "workspace:*"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "typescript": "6.0.3"
+  }
+}

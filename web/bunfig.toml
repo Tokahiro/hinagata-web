@@ -1,0 +1,11 @@
+[install]
+exact = true
+
+[fmt]
+printWidth = 100
+sortImports = true
+ignorePatterns = ["packages/adapter-api/src/generated/"]
+
+[test]
+# Playwright runs these: `cargo xtask e2e`.
+pathIgnorePatterns = ["e2e/**"]

@@ -1,0 +1,12 @@
+# Only what the Dockerfile copies
+*
+!Cargo.toml
+!Cargo.lock
+!LICENSE
+!crates
+!xtask
+!web
+**/node_modules
+**/dist
+web/test-results
+web/playwright-report

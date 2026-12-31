@@ -1,0 +1,9 @@
+{
+  "name": "@app/presentation",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "app": {
+    "ring": "presentation"
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "adapter-memory"
+description = "The ports kept in memory, for tests, and the contract test of the store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.app]
+ring = "adapter"
+
+[dependencies]
+application.workspace = true
+domain.workspace = true
+
+[lints]
+workspace = true

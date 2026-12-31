@@ -1,0 +1,24 @@
+services:
+  server:
+    build: .
+    restart: unless-stopped
+    # Reachable from this machine only (Docker Engine 28 or later). There is no login: read
+    # SECURITY.md before you change this.
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      CURRENCY: ${CURRENCY:-EUR}
+      # If it is empty, the server uses an SQLite file in the volume. See docs/running.md.
+      DATABASE_URL: ${DATABASE_URL:-}
+    volumes: [data:/data]
+    read_only: true
+    # SQLite puts large temporary files here.
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    memswap_limit: 256m
+    # The server needs up to 10 seconds: after 9 it cancels the requests that are still open.
+    stop_grace_period: 15s
+
+volumes:
+  data:

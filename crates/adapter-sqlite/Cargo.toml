@@ -1,0 +1,24 @@
+[package]
+name = "adapter-sqlite"
+description = "The store in an SQLite file"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.app]
+ring = "adapter"
+
+[dependencies]
+application.workspace = true
+domain.workspace = true
+rusqlite.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+adapter-memory.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

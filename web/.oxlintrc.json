@@ -1,0 +1,111 @@
+{
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "overrides": [
+    {
+      "files": ["app/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\./)*(\\.\\./){2}",
+                "message": "Import the other package by its name."
+              },
+              {
+                "group": ["bun:*", "node:*"],
+                "message": "This code runs in the browser. Tests belong in *.test.ts."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/adapter-*/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\./)*(\\.\\./){2}",
+                "message": "Import the other package by its name."
+              },
+              {
+                "regex": "^(?!\\.|@app/presentation$)",
+                "message": "Adapters can import only @app/presentation."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["app/src/**/*.tsx"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "JSXOpeningElement[name.name='For']:not(:has(JSXAttribute[name.name='keyed']))",
+            "message": "Write keyed={(row) => row.id}. Without it, Solid rebuilds all rows and the focus is lost."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/presentation/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\./)*(\\.\\./){2}",
+                "message": "Import the other package by its name."
+              },
+              {
+                "regex": "^[^.]",
+                "message": "This package has no runtime dependencies."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "Intl",
+            "message": "Texts must not depend on the browser locale."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "The time is a parameter of each input."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "New ids are part of the input."
+          }
+        ],
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "NewExpression[callee.name='Date'][arguments.length=0]",
+            "message": "The time is a parameter of each input."
+          },
+          {
+            "selector": "CallExpression[callee.name='Date']",
+            "message": "The time is a parameter of each input."
+          }
+        ]
+      }
+    }
+  ]
+}
