@@ -3,8 +3,9 @@
 The program follows the onion architecture. Dependencies point inward only: the domain rules do not
 know the database, HTTP or the front end.
 
-`cargo xtask arch-check` compares the manifests of all packages with the tables below. The same
-rules are in `xtask/src/arch.rs`. `cargo xtask check` runs it too.
+`cargo xtask arch-check` checks the manifests of all packages against the rules in
+`xtask/src/arch.rs`. The tables below show the same rules, but no check compares them with the code.
+`cargo xtask check` runs `arch-check` too.
 
 Decisions: [the stack](adr/0001-stack.md), [Solid 2](adr/0002-solid.md),
 [synchronous ports](adr/0003-sync-ports.md), [PostgreSQL](adr/0004-postgresql.md).

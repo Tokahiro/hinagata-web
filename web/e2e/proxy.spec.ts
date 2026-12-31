@@ -43,6 +43,10 @@ test("a proxy can show its login page, and the app opens when the server is down
     await expect(page.getByText(/You see the data from \d\d:\d\d\./)).toBeVisible();
     await expect(people).toContainText("Anna");
 
+    mode = "forward";
+    await page.getByRole("button", { name: "Try again" }).press("Enter");
+    await expect(page.getByRole("heading", { name: "Expenses", exact: true })).toBeFocused();
+
     mode = "no-response";
     await page.reload({ timeout: 10_000 });
     await expect(people).toContainText("Anna");

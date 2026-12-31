@@ -19,7 +19,7 @@ use application::UseCases;
 use axum::extract::DefaultBodyLimit;
 use axum::http::header::CONTENT_TYPE;
 use axum::middleware::from_fn;
-use axum::routing::get;
+use axum::routing::{any_service, get};
 use axum::{Router, handler::HandlerWithoutStateExt};
 use domain::Currency;
 use tokio::task::spawn_blocking;
@@ -77,8 +77,10 @@ pub fn router(use_cases: UseCases, currency: Currency, web_dir: Option<&Path>) -
         get(move || async { ([(CONTENT_TYPE, "application/json")], document) }),
     );
     let routes = match web_dir {
-        Some(folder) => routes
-            .fallback_service(ServeDir::new(folder).fallback(problem::not_found.into_service())),
+        Some(folder) => {
+            let files = ServeDir::new(folder).fallback(problem::not_found.into_service());
+            routes.fallback_service(any_service(files).layer(from_fn(guard::read_only)))
+        }
         None => routes.fallback_service(problem::not_found.into_service()),
     };
     // A layer applies to the routes added before it, so /health is not logged. The last layer runs

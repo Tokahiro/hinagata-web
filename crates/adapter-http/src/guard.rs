@@ -1,18 +1,19 @@
-//! Middleware for every request.
+//! Middleware.
 
 use std::any::Any;
 use std::time::Duration;
 
 use axum::extract::Request;
 use axum::http::header::{
-    CACHE_CONTROL, CONTENT_SECURITY_POLICY, HeaderName, REFERRER_POLICY, X_CONTENT_TYPE_OPTIONS,
+    ALLOW, CACHE_CONTROL, CONTENT_SECURITY_POLICY, HeaderName, REFERRER_POLICY,
+    X_CONTENT_TYPE_OPTIONS,
 };
-use axum::http::{HeaderValue, StatusCode};
+use axum::http::{HeaderValue, Method, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use tower_http::csrf::ProtectionError;
 
-use crate::problem::{Code, Problem};
+use crate::problem::{self, Code, Problem};
 
 /// For a request until its response starts. Longer than SQLite's busy timeout.
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(8);
@@ -38,6 +39,21 @@ const HEADERS: [(HeaderName, &str); 5] = [
         "same-origin",
     ),
 ];
+
+/// For the static files. `ServeDir` alone answers all methods except GET and HEAD with a 405 without
+/// problem details, also at an unknown URL.
+pub(crate) async fn read_only(mut request: Request, next: Next) -> Response {
+    let read = matches!(*request.method(), Method::GET | Method::HEAD);
+    if !read {
+        *request.method_mut() = Method::GET;
+    }
+    let response = next.run(request).await;
+    if read || response.status() == StatusCode::NOT_FOUND {
+        return response;
+    }
+    let allow = [(ALLOW, "GET,HEAD")];
+    (allow, problem::method_not_allowed().await).into_response()
+}
 
 /// Sets the security headers and Cache-Control.
 pub(crate) async fn headers(request: Request, next: Next) -> Response {

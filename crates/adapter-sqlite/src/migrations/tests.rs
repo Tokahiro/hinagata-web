@@ -2,11 +2,11 @@ use rusqlite::Connection;
 
 use super::{MIGRATIONS, OpenError, apply, migrate};
 
-/// SQLite cannot alter a column, so the migration replaces the table.
+/// `ALTER TABLE` cannot change the type of a column, so the migration replaces the table.
 const REBUILD: &str = "
     CREATE TABLE new_expense (
-        id TEXT PRIMARY KEY, what TEXT NOT NULL, cents INTEGER NOT NULL CHECK (cents > 0),
-        paid_by TEXT NOT NULL REFERENCES person (id), added_at INTEGER NOT NULL
+        id TEXT PRIMARY KEY, what TEXT NOT NULL, cents INTEGER NOT NULL,
+        paid_by TEXT NOT NULL REFERENCES person (id), added_at TEXT NOT NULL
     ) STRICT, WITHOUT ROWID;
     INSERT INTO new_expense SELECT * FROM expense;
     DROP TABLE expense;

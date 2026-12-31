@@ -8,9 +8,8 @@ export function parseCents(text: string): number | null {
   return Number(parts[1]) * 100 + Number((parts[2] ?? "").padEnd(2, "0"));
 }
 
-/** Formats "-12.50 EUR". */
+/** Formats "12.50 EUR". `cents` must not be negative. */
 export function showCents(cents: number, currency: string): string {
-  const size = Math.abs(cents);
-  const part = String(size % 100).padStart(2, "0");
-  return `${cents < 0 ? "-" : ""}${Math.floor(size / 100)}.${part} ${currency}`;
+  const part = String(cents % 100).padStart(2, "0");
+  return `${Math.floor(cents / 100)}.${part} ${currency}`;
 }

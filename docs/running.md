@@ -38,7 +38,8 @@ the command: `$env:WEB_DIR = "web/app/dist"`.
 
 - `DATA_DIR` is the folder for the data. By default it is `expenses` in the user's data folder:
   `$XDG_DATA_HOME` or `~/.local/share`, and `%LOCALAPPDATA%` on Windows. The command line and the
-  server use the same folder and can run at the same time.
+  server use the same folder and can run at the same time. On Linux and macOS, a new folder is open
+  to your user only. An existing folder keeps its permissions.
 - `HOST=0.0.0.0` makes the server reachable from the network, for example from a phone.
 - `RUST_LOG` sets what the server logs.
 

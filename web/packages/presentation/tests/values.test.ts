@@ -13,7 +13,7 @@ test("amounts are parsed with a point or a comma", () => {
 
 test("amounts are formatted with two decimals", () => {
   expect(showCents(1250, "EUR")).toBe("12.50 EUR");
-  expect(showCents(-5, "CHF")).toBe("-0.05 CHF");
+  expect(showCents(5, "CHF")).toBe("0.05 CHF");
   expect(showCents(100_000_000, "EUR")).toBe("1000000.00 EUR");
 });
 

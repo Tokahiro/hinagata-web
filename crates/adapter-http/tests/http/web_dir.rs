@@ -56,3 +56,17 @@ async fn an_unknown_path_is_a_404_and_not_the_front_end() {
         assert_ne!(answer.header("cache-control"), YEAR, "{path}");
     }
 }
+
+#[tokio::test]
+async fn a_write_gets_a_405_at_a_file_and_a_404_at_an_unknown_path() {
+    let (_folder, server) = server();
+    for path in ["/", "/sw.js", "/assets"] {
+        let answer = server.call("POST", path).await;
+        assert_eq!(answer.problem(), (405, "methodNotAllowed".to_string()));
+        assert_eq!(answer.header("allow"), "GET,HEAD");
+    }
+    for path in ["/api/nothing", "/../secret.txt", "/%00"] {
+        let answer = server.call("POST", path).await;
+        assert_eq!(answer.problem(), (404, "notFound".to_string()));
+    }
+}

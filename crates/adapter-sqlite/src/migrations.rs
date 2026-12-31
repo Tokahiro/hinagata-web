@@ -13,7 +13,7 @@ pub enum OpenError {
          use a newer program"
     )]
     Newer { found: u32, known: u32 },
-    #[error("a migration left rows with a missing foreign key, so it was rolled back")]
+    #[error("a migration left references to missing rows, so it was rolled back")]
     Dangling,
     #[error("the database does not open: {0}")]
     Sqlite(#[from] rusqlite::Error),

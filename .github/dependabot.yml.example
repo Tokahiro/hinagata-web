@@ -1,5 +1,6 @@
 version: 2
-# Once a month: one pull request per ecosystem for compatible updates, one for each major update.
+# Once a month: one pull request per ecosystem for minor and patch updates, and one for each major
+# update.
 updates:
   - package-ecosystem: cargo
     directory: /
@@ -9,7 +10,7 @@ updates:
     allow:
       - dependency-type: all
     groups:
-      compatible:
+      minor-and-patch:
         update-types: [minor, patch]
 
   - package-ecosystem: bun
@@ -17,7 +18,7 @@ updates:
     schedule:
       interval: monthly
     groups:
-      compatible:
+      minor-and-patch:
         update-types: [minor, patch]
 
   - package-ecosystem: docker
@@ -25,7 +26,7 @@ updates:
     schedule:
       interval: monthly
     groups:
-      compatible:
+      minor-and-patch:
         update-types: [minor, patch]
 
   # Updates the pinned commit hashes and the version comments beside them.
@@ -34,5 +35,5 @@ updates:
     schedule:
       interval: monthly
     groups:
-      compatible:
+      minor-and-patch:
         update-types: [minor, patch]

@@ -3,8 +3,11 @@
 mod clock;
 mod config;
 
+use std::fs::DirBuilder;
+use std::io;
+#[cfg(unix)]
+use std::os::unix::fs::DirBuilderExt;
 use std::path::Path;
-use std::{fs, io};
 
 use adapter_sqlite::SqliteStore;
 use application::UseCases;
@@ -48,7 +51,12 @@ pub fn open(config: &Config) -> Result<UseCases, OpenError> {
 
 /// Creates the folder and the database if necessary.
 fn open_file(folder: &Path) -> Result<SqliteStore, OpenError> {
-    fs::create_dir_all(folder).map_err(|cause| OpenError::Folder {
+    let mut builder = DirBuilder::new();
+    builder.recursive(true);
+    // Keeps other users out, as the XDG Base Directory Specification asks.
+    #[cfg(unix)]
+    builder.mode(0o700);
+    builder.create(folder).map_err(|cause| OpenError::Folder {
         folder: folder.display().to_string(),
         cause,
     })?;

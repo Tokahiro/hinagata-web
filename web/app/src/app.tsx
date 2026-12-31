@@ -1,5 +1,5 @@
 import { NO_PEOPLE_HINT, type ScreenView } from "@app/presentation";
-import { Show } from "solid-js";
+import { onSettled, Show } from "solid-js";
 
 import { PaymentList } from "./balances/payment-list.tsx";
 import { ExpenseForm } from "./expenses/expense-form.tsx";
@@ -13,7 +13,9 @@ export function App(props: { readonly view: ScreenView; readonly send: Send }) {
   return (
     <>
       <header>
-        <h1>Expenses</h1>
+        <h1 id="title" tabindex="-1">
+          Expenses
+        </h1>
       </header>
       <div role="status">
         <Show when={props.view.notice}>
@@ -61,8 +63,13 @@ export function App(props: { readonly view: ScreenView; readonly send: Send }) {
 }
 
 function Notice(props: { readonly text: string; readonly send: Send }) {
+  let notice!: HTMLDivElement;
+  // Without this, the focus is lost when the notice goes away with its button.
+  onSettled(() => () => {
+    if (notice.contains(document.activeElement)) document.getElementById("title")?.focus();
+  });
   return (
-    <div class="notice">
+    <div class="notice" ref={(element) => (notice = element)}>
       <p>{props.text}</p>
       <button type="button" onClick={() => props.send({ kind: "refresh" })}>
         Try again

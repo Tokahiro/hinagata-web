@@ -12,6 +12,7 @@
   "dependencies": {
     "@app/presentation": "workspace:*"
   },
+  "//": "openapi-ts 0.99.0 does not run with TypeScript 7, because that has a different API.",
   "devDependencies": {
     "@hey-api/openapi-ts": "0.99.0",
     "typescript": "6.0.3"
